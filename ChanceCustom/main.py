@@ -18,8 +18,8 @@ import ChanceCustom
 
 import platform
 
-version = '0.2.25'
-svn = 40
+version = '0.2.26'
+svn = 41
 
 version_full = '%s(%d)' % (version, svn)
 

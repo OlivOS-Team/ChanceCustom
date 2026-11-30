@@ -239,11 +239,7 @@ def reply_runtime(plugin_event: OlivOS.API.Event, Proc: OlivOS.pluginAPI.shallow
                         if tmp_message == '[初始化]':
                             res_re = re.match(r'^\[初始化.*\]$', key_this)
                         if res_re is not None:
-                            tmp_value = random.choice(tmp_dictCustomData_this[key_this]['value'].split('*'))
-                            for tmp_value_this in tmp_value.split('[分页]'):
-                                msg = ChanceCustom.replyReg.replyValueRegTotal(tmp_value_this, valDict)
-                                if len(msg) > 0:
-                                    reply(plugin_event, msg)
+                            _reply_pages(plugin_event, tmp_dictCustomData_this[key_this]['value'], valDict, event_name)
                             continue
                     elif 'full' == tmp_dictCustomData_this[key_this]['matchType']:
                         if tmp_message == tmp_dictCustomData_this[key_this]['key']:
@@ -252,11 +248,9 @@ def reply_runtime(plugin_event: OlivOS.API.Event, Proc: OlivOS.pluginAPI.shallow
                                 replyValue=tmp_dictCustomData_this[key_this]['value'],
                                 valDict=valDict,
                             ):
-                                tmp_value = random.choice(tmp_dictCustomData_this[key_this]['value'].split('*'))
-                                for tmp_value_this in tmp_value.split('[分页]'):
-                                    msg = ChanceCustom.replyReg.replyValueRegTotal(tmp_value_this, valDict)
-                                    if len(msg) > 0:
-                                        reply(plugin_event, msg)
+                                _reply_pages(
+                                    plugin_event, tmp_dictCustomData_this[key_this]['value'], valDict, event_name
+                                )
                             break
                     elif 'contain' == tmp_dictCustomData_this[key_this]['matchType']:
                         if (
@@ -279,11 +273,9 @@ def reply_runtime(plugin_event: OlivOS.API.Event, Proc: OlivOS.pluginAPI.shallow
                                 replyValue=tmp_dictCustomData_this[key_this]['value'],
                                 valDict=valDict,
                             ):
-                                tmp_value = random.choice(tmp_dictCustomData_this[key_this]['value'].split('*'))
-                                for tmp_value_this in tmp_value.split('[分页]'):
-                                    msg = ChanceCustom.replyReg.replyValueRegTotal(tmp_value_this, valDict)
-                                    if len(msg) > 0:
-                                        reply(plugin_event, msg)
+                                _reply_pages(
+                                    plugin_event, tmp_dictCustomData_this[key_this]['value'], valDict, event_name
+                                )
                             break
                     elif 'perfix' == tmp_dictCustomData_this[key_this]['matchType']:
                         if tmp_message.startswith(tmp_dictCustomData_this[key_this]['key']):
@@ -293,11 +285,9 @@ def reply_runtime(plugin_event: OlivOS.API.Event, Proc: OlivOS.pluginAPI.shallow
                                 replyValue=tmp_dictCustomData_this[key_this]['value'],
                                 valDict=valDict,
                             ):
-                                tmp_value = random.choice(tmp_dictCustomData_this[key_this]['value'].split('*'))
-                                for tmp_value_this in tmp_value.split('[分页]'):
-                                    msg = ChanceCustom.replyReg.replyValueRegTotal(tmp_value_this, valDict)
-                                    if len(msg) > 0:
-                                        reply(plugin_event, msg)
+                                _reply_pages(
+                                    plugin_event, tmp_dictCustomData_this[key_this]['value'], valDict, event_name
+                                )
                             break
                     elif 'reg' == tmp_dictCustomData_this[key_this]['matchType']:
                         try:
@@ -326,19 +316,13 @@ def reply_runtime(plugin_event: OlivOS.API.Event, Proc: OlivOS.pluginAPI.shallow
                                 replyValue=tmp_dictCustomData_this[key_this]['value'],
                                 valDict=valDict,
                             ):
-                                tmp_value = random.choice(tmp_dictCustomData_this[key_this]['value'].split('*'))
-                                for tmp_value_this in tmp_value.split('[分页]'):
-                                    msg = ChanceCustom.replyReg.replyValueRegTotal(tmp_value_this, valDict)
-                                    if len(msg) > 0:
-                                        reply(plugin_event, msg)
+                                _reply_pages(
+                                    plugin_event, tmp_dictCustomData_this[key_this]['value'], valDict, event_name
+                                )
                             break
 
     if bot_hash_last is not None and valDict['innerVal']['replaceReply'] is not None:
-        tmp_value = random.choice(valDict['innerVal']['replaceReply'].split('*'))
-        for tmp_value_this in tmp_value.split('[分页]'):
-            msg = ChanceCustom.replyReg.replyValueRegTotal(tmp_value_this, valDict)
-            if len(msg) > 0:
-                reply(plugin_event, msg)
+        _reply_pages(plugin_event, valDict['innerVal']['replaceReply'], valDict, event_name)
 
     setValDictUnity(valDict)
 
@@ -355,6 +339,34 @@ def codeEscape(data):
     for key_this in ChanceCustom.replyReg.listRegTotalEscape:
         res = res.replace(key_this[0], key_this[1])
     return res
+
+
+def _reply_pages(plugin_event, value, valDict, event_name):
+    for page in random.choice(value.split('*')).split('[分页]'):
+        options = {}
+        message = ChanceCustom.replyReg.replyValueRegTotal(page, valDict, page_options=options)
+        if not message or (options.get('markdown') and not message.strip()):
+            continue
+        if (options.get('markdown') and plugin_event.platform.get('sdk') == 'qqGuildv2_link'
+                and plugin_event.indeAPI.hasAPI('create_markdown_message')
+                and event_name in ('group_message', 'private_message')):
+            data = plugin_event.data
+            if 'flag_from_qq' in data.extend:
+                private = event_name == 'private_message'
+                if data.extend['flag_from_qq']:
+                    chat_type = 'qq_private' if private else 'qq_group'
+                    chat_id = data.user_id if private else data.group_id
+                    msg_id = None  # QQ 群和单聊由适配器取当前事件的被动回复凭据。
+                else:
+                    chat_type = 'guild_private' if private else 'guild_channel'
+                    chat_id = data.extend.get('host_group_id') if private else data.group_id
+                    msg_id = data.extend.get('reply_msg_id')
+                if chat_id:
+                    plugin_event.indeAPI.create_markdown_message(
+                        chat_type, chat_id, {'content': message}, msg_id=msg_id
+                    )
+                    continue  # 已尝试发送，不因拒收、超时或结果未知补发同一页。
+        reply(plugin_event, message)
 
 
 def reply(plugin_event: OlivOS.API.Event, message: str):
