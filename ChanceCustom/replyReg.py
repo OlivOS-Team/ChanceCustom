@@ -240,17 +240,17 @@ listRegTotalDisEscape = [['#zzk', '【'], ['#yzk', '】'], ['#fgf', '>=<'], ['#x
 listRegTotalEscape = [['#', '#jh'], ['||', '#hz'], ['*', '#xh'], ['>=<', '#fgf'], ['】', '#yzk'], ['【', '#zzk']]
 
 
-def replyValueRegTotal(message, valDict):
+def replyValueRegTotal(message, valDict, *, page_options=None):
     res_message = message
     for listRegTotal_this in listRegTotal:
         res_message = re.sub(listRegTotal_this[0], listRegTotal_this[1], res_message)
-    res_message = replyValueReg(res_message, valDict)
+    res_message = replyValueReg(res_message, valDict, page_options=page_options)
     for listRegTotal_this in listRegTotalAfter:
         res_message = re.sub(listRegTotal_this[0], listRegTotal_this[1], res_message)
     return res_message
 
 
-def replyValueReg(message, valDict):
+def replyValueReg(message, valDict, *, page_options=None):
     flag_now = 'plant'
     count = 0
     len_count = len(message)
@@ -263,7 +263,11 @@ def replyValueReg(message, valDict):
     flag_isArgs = False
     while count < len_count:
         if 'plant' == flag_now:
-            if replyValueRegJudge('【', message, count):
+            # 仅识别当前页模板的顶层标记，不把变量或函数生成的正文重新解释为标记。
+            if page_options is not None and message[count] == '【' and message[count : count + 4].lower() == '【md】':
+                page_options['markdown'] = True
+                count += 4
+            elif replyValueRegJudge('【', message, count):
                 flag_now = 'para_before'
                 count += len('【')
             else:
