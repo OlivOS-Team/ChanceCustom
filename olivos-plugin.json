@@ -1,0 +1,47 @@
+{
+  "$schema": "https://plugin.olivos.run/api/v1/feed/schemas/plugin-manifest.schema.json",
+  "schema_version": 1,
+  "namespace": "ChanceCustom",
+  "summary": "以自定义回复为核心的综合性插件，提供群管、词库、定时任务、Web 服务等丰富功能。",
+  "description": "以自定义回复为核心，附带群管、监控、词库、语音、图片、调用接口、对接网站、黑白名单、定时任务、网页爬虫、简单编程、入群验证、发言限制、简易QQ、Web服务器、制作接口等功能。交流群661366095",
+  "category": "utility",
+  "tags": ["custom-reply", "admin", "utility", "official"],
+  "license": "AGPL-3.0-only",
+  "homepage": "https://github.com/OlivOS-Team/ChanceCustom",
+  "repository": "https://github.com/OlivOS-Team/ChanceCustom",
+  "docs": "https://github.com/OlivOS-Team/ChanceCustom#readme",
+  "issues": "https://github.com/OlivOS-Team/ChanceCustom/issues",
+  "maintainers": [
+    {
+      "name": "OlivOS-Team",
+      "github": "OlivOS-Team",
+      "url": "https://github.com/OlivOS-Team"
+    }
+  ],
+  "compatibility": {
+    "min_olivos_svn": 190
+  },
+  "dependencies": {
+    "plugins": [
+      {
+        "namespace": "OlivaDiceCore",
+        "reason": "复用青果核心的事件与消息处理能力"
+      }
+    ],
+    "optional_plugins": [],
+    "conflicts": [],
+    "python": [
+      {
+        "package": "requests",
+        "import_name": "requests",
+        "optional": false,
+        "builtin_expected": true,
+        "reason": "接口调用与网络请求"
+      }
+    ]
+  },
+  "release": {
+    "asset_name": "ChanceCustom.opk",
+    "tag_pattern": "^v?[0-9]+\\.[0-9]+\\.[0-9]+$"
+  }
+}
