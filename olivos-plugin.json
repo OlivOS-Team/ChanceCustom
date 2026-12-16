@@ -5,7 +5,7 @@
   "summary": "以自定义回复为核心的综合性插件，提供群管、词库、定时任务、Web 服务等丰富功能。",
   "description": "以自定义回复为核心，附带群管、监控、词库、语音、图片、调用接口、对接网站、黑白名单、定时任务、网页爬虫、简单编程、入群验证、发言限制、简易QQ、Web服务器、制作接口等功能。交流群661366095",
   "category": "utility",
-  "tags": ["custom-reply", "admin", "utility", "official"],
+  "tags": ["custom-reply", "admin", "utility", "跑团与规则", "official"],
   "license": "AGPL-3.0-only",
   "homepage": "https://github.com/OlivOS-Team/ChanceCustom",
   "repository": "https://github.com/OlivOS-Team/ChanceCustom",
