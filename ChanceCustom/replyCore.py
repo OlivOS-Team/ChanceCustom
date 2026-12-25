@@ -96,12 +96,12 @@ def getValDict(valDict: dict, plugin_event: OlivOS.API.Event, Proc: OlivOS.plugi
         valDict['innerVal']['chat_id'] = 'USER:%s' % str(valDict['innerVal']['user_id'])
     elif 'poke_private' == event_name:
         valDict['innerVal']['bot_hash'] = plugin_event.bot_info.hash
-        valDict['innerVal']['user_id'] = str(plugin_event.data.target_id)
+        valDict['innerVal']['user_id'] = str(plugin_event.data.user_id)
         valDict['innerVal']['event_name'] = 'private_message'
         valDict['innerVal']['chat_id'] = 'USER:%s' % str(valDict['innerVal']['user_id'])
     elif 'poke_group' == event_name:
         valDict['innerVal']['bot_hash'] = plugin_event.bot_info.hash
-        valDict['innerVal']['user_id'] = str(plugin_event.data.target_id)
+        valDict['innerVal']['user_id'] = str(plugin_event.data.user_id)
         valDict['innerVal']['event_name'] = 'group_message'
         valDict['innerVal']['host_id'] = None
         valDict['innerVal']['group_id'] = plugin_event.data.group_id
@@ -189,6 +189,10 @@ def reply_runtime(plugin_event: OlivOS.API.Event, Proc: OlivOS.pluginAPI.shallow
         message=tmp_message, event_name=event_name, valDict=valDict, bot_hash=plugin_event.bot_info.hash
     ):
         return
+
+    # 戳一戳不消耗等待中的输入流；规则范围和 Markdown 则按实际群聊或私聊处理。
+    if event_name in ('poke_group', 'poke_private'):
+        event_name = valDict['innerVal']['event_name']
 
     bot_hash_last = None
     for tmp_hash_list_this in tmp_hash_list:
