@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "olivos-plugin-ChanceCustom"
-version = "0.2.21"
+version = "0.2.27"
 description = "本模块为OlivaDice的高阶模块，提供了一些涉及第三方合作的功能，它们或许是调用了第三方数据库，要么是涉及版权授权，又或者是单纯的过于依赖网络，总之这些功能由于第三方的参与很可能无法由插件开发者保证可靠性，但仍然很强大。例如魔都模组功能。"
 readme = "README.md"
 requires-python = ">=3.7"
