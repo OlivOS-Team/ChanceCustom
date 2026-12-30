@@ -18,7 +18,7 @@ jobs:
       PACK_NAME: ""
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Pack
         run: |
           if [ ! $PACK_NAME ]; then
@@ -28,7 +28,7 @@ jobs:
           cd $PACK_NAME
           zip -r ../$PACK_NAME.opk ./
       - name: Upload
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Artifacts
           path: ${{ env.PACK_NAME }}.opk
@@ -47,7 +47,7 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v7
     - name: Setup Python
       uses: actions/setup-python@v6
       with:
@@ -67,7 +67,7 @@ jobs:
         cat flake8_output.log
     - name: Upload Flake8 Output
       if: failure()
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: flake8_output
         path: ./flake8_output.log
